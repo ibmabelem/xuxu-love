@@ -1,13 +1,9 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>XUXU LOVE · Canva Code</title>
-<meta name="description" content="Correio elegante XUXU LOVE — demonstração compatível com Canva Code.">
-<meta name="claude:search" content="Mural de cartinhas de amor em estilo pop-art amarelo e vermelho, com um megafone. Cada pessoa cria uma conta com nome e senha, escreve cartas com foto e envia ao administrador ou direto a outro usuário. Cartas podem ser anônimas, e as anônimas aparecem num mural para todos. Parecido com um correio elegante ou uma caixa de recados.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XUXU LOVE</title><meta name="description" content="Correio elegante XUXU LOVE.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#14110f;--yellow:#ffd400;--red:#e8262d;--blue:#1561c7;--pink:#ff6fb1;--mint:#7fe0c3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0}
@@ -96,325 +92,64 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:18px;font-size
 .canva-note b{color:var(--red)}
 [hidden]{display:none!important}
 @media(max-width:860px){.hero,.cols,.inbox{grid-template-columns:1fr}.burst{max-width:320px}.row2{grid-template-columns:1fr}.logo{font-size:26px}nav{margin-left:0}}
+
+.email-field{display:none}.email-field.show{display:block}.notice{background:#fff7d1;border:3px solid var(--ink);padding:12px;margin:12px 0;font-size:13px;font-weight:600}.letter .ft{align-items:center}
 </style>
-</head>
-<body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="heartcross" viewBox="0 0 64 64"><path d="M32 58C8 40 4 24 10 14c6-9 18-8 22 2 4-10 16-11 22-2 6 10 2 26-22 44z" fill="#e8262d" stroke="#14110f" stroke-width="4" stroke-linejoin="round"/><path d="M32 20v26M22 29h20" stroke="#fff" stroke-width="6" stroke-linecap="square"/></symbol>
 <symbol id="megaphone" viewBox="0 0 420 320"><g stroke="#14110f" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="M150 215l12 78q2 14 22 14h18q14 0 12-14l-14-80z" fill="#1561c7"/><rect x="38" y="112" width="124" height="96" rx="20" fill="#ffd400"/><path d="M150 112L318 28v226L150 208z" fill="#e8262d"/><ellipse cx="318" cy="141" rx="30" ry="113" fill="#ff6fb1"/><ellipse cx="322" cy="141" rx="14" ry="80" fill="#fff6d8"/><path d="M62 138h60M62 182h60" stroke-width="7"/></g><path d="M220 90v90M190 120h60" stroke="#fff" stroke-width="16" stroke-linecap="square"/><g fill="none" stroke="#14110f" stroke-width="9" stroke-linecap="round"><path d="M368 90q28 51 0 102"/><path d="M394 62q50 79 0 158"/></g></symbol>
 </defs></svg>
 <header><div class="bar wrap"><div class="logo"><svg><use href="#heartcross"/></svg>XUXU&nbsp;<span>LOVE</span></div><nav id="nav"></nav></div></header>
-<div class="wrap"><div class="canva-note"><b>MODO DEMONSTRAÇÃO CANVA:</b> as contas, cartinhas e imagens ficam salvas somente neste navegador. Os dados não são compartilhados com outras pessoas ou dispositivos. Para uso real com vários usuários, conecte um banco de dados externo antes de divulgar o site.</div></div>
-
-<section id="vLogin" class="wrap"><div class="hero"><div>
- <h1>Xuxu <em>Love</em></h1>
- <div class="verse">“O amor é paciente, o amor é bondoso… tudo suporta, tudo crê, tudo espera.”<small>1 CORÍNTIOS 13</small></div>
- <form id="loginForm" class="box login">
-  <h2>Entrar no megafone</h2>
-  <div class="seg s3">
-   <label><input type="radio" name="mode" value="login" checked><span>🔑 Entrar</span></label>
-   <label><input type="radio" name="mode" value="reg"><span>✨ Criar conta</span></label>
-   <label><input type="radio" name="mode" value="admin"><span>📣 Admin</span></label>
-  </div>
-  <label for="lName">Seu nome ou apelido</label>
-  <input type="text" id="lName" maxlength="30" required placeholder="ex: Xuxu da Maria" autocomplete="username">
-  <label for="lPw" id="lPwL">Senha</label>
-  <input type="password" id="lPw" required autocomplete="current-password">
-  <div id="pw2Box" hidden><label for="lPw2">Repita a senha</label><input type="password" id="lPw2" autocomplete="new-password"></div>
-  <div class="hint" id="lHint">Primeira vez aqui? Escolha “Criar conta”. Cada nome só pode existir uma vez.</div>
-  <div class="err" id="lErr"></div>
-  <div class="acts"><button class="btn red" id="lGo" type="submit">Entrar</button></div>
- </form></div>
- <div class="burst" aria-hidden="true"><div class="rays"></div><div class="halo"></div>
-  <svg class="mega" viewBox="0 0 420 320"><use href="#megaphone"/></svg>
-  <div class="bubble" style="right:-2%;top:6%;transform:rotate(6deg)">Amor!</div>
-  <div class="bubble" style="left:-2%;bottom:10%;transform:rotate(-6deg);background:var(--yellow)">Fé + Paixão</div></div>
-</div></section>
-
-<main id="vApp" class="wrap" hidden></main>
-<footer><b>XUXU LOVE</b> · Espalhe amor pelo megafone · “Amai-vos uns aos outros” (João 13:34)</footer>
-<div class="toast" id="toast"></div>
-
+<div class="wrap"><div class="canva-note"><b>XUXU LOVE:</b> suas cartinhas agora são armazenadas no Supabase e sincronizadas entre dispositivos.</div></div>
+<section id="vLogin" class="wrap"><div class="hero"><div><h1>Xuxu <em>Love</em></h1><div class="verse">“O amor é paciente, o amor é bondoso… tudo suporta, tudo crê, tudo espera.”<small>1 CORÍNTIOS 13</small></div>
+<form id="loginForm" class="box login"><h2>Entrar no megafone</h2>
+<div class="seg s3"><label><input type="radio" name="mode" value="login" checked><span>🔑 Entrar</span></label><label><input type="radio" name="mode" value="reg"><span>✨ Criar conta</span></label><label><input type="radio" name="mode" value="admin"><span>📣 Admin</span></label></div>
+<div class="email-field" id="emailBox"><label for="lEmail">E-mail</label><input type="email" id="lEmail" autocomplete="email" placeholder="voce@email.com"></div>
+<label for="lName">Seu nome ou apelido</label><input type="text" id="lName" maxlength="30" required placeholder="ex: Xuxu da Maria" autocomplete="nickname">
+<label for="lPw" id="lPwL">Senha</label><input type="password" id="lPw" required autocomplete="current-password">
+<div id="pw2Box" hidden><label for="lPw2">Repita a senha</label><input type="password" id="lPw2" autocomplete="new-password"></div>
+<div class="hint" id="lHint">Entre com seu e-mail e senha.</div><div class="err" id="lErr"></div><div class="acts"><button class="btn red" id="lGo" type="submit">Entrar</button></div></form></div>
+<div class="burst" aria-hidden="true"><div class="rays"></div><div class="halo"></div><svg class="mega" viewBox="0 0 420 320"><use href="#megaphone"/></svg><div class="bubble" style="right:-2%;top:6%;transform:rotate(6deg)">Amor!</div><div class="bubble" style="left:-2%;bottom:10%;transform:rotate(-6deg);background:var(--yellow)">Fé + Paixão</div></div></div></section>
+<main id="vApp" class="wrap" hidden></main><footer><b>XUXU LOVE</b> · Espalhe amor pelo megafone · “Amai-vos uns aos outros” (João 13:34)</footer><div class="toast" id="toast"></div>
 <script>
 (function(){
+'use strict';
+const SUPABASE_URL='https://usndgdjakjgcoiegnmze.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_twMV4DrjQH5U8aNgb3oQYw_pd1ektuG';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const PAPERS={amarelo:'#fff2a8',rosa:'#ffc9e0',azul:'#c6defa',menta:'#c5f2e3',branco:'#ffffff'};
-const NOPERM='Não foi possível salvar os dados neste navegador. Verifique o espaço de armazenamento disponível.';
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const fmt=iso=>{try{return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
-const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-const slugOf=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function hashPw(pw,salt){const en=new TextEncoder(),k=await crypto.subtle.importKey('raw',en.encode(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:en.encode(String(salt)),iterations:100000,hash:'SHA-256'},k,256))}
-const byDate=(a,b)=>(b.created_at||'').localeCompare(a.created_at||'');
-const anonKey=(pw,salt)=>hashPw(pw,'anon:'+salt);
-async function tagOf(ak,id){const en=new TextEncoder(),k=await crypto.subtle.importKey('raw',en.encode(ak),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(await crypto.subtle.sign('HMAC',k,en.encode(id)))}
-
-let db=null,letters=[],users=[],mineIds=new Set(),cfgSet=false,isEd=true,session=null,view='write',editing=null,pendingDel=null,busy=false,selId=null,filter='all',draftImg='',draftImgChanged=false;
-const imgCache={};
-
-/*
- * ADAPTADOR CANVA CODE — armazenamento local do navegador.
- * Substitui a API claude.use('db') do ambiente original.
- * ATENÇÃO: localStorage não sincroniza dados entre visitantes/dispositivos.
- * Para lançamento público multiusuário, conecte Firebase/Supabase ou outro backend.
- */
-const LOCAL_DB_KEY='xuxulove_canva_db_v1';
-const cloneData=v=>v==null?v:JSON.parse(JSON.stringify(v));
-function readLocalDB(){
-  try{return JSON.parse(localStorage.getItem(LOCAL_DB_KEY)||'{"docs":{}}')}catch(e){return {docs:{}}}
-}
-let localDB=readLocalDB();
-const localListeners=new Map();
-const localDocListeners=new Map();
-function notifyLocal(path){
-  const col=String(path).split('/')[0];
-  (localListeners.get(col)||[]).forEach(fn=>{try{fn(makeCollectionSnapshot(col))}catch(e){}});
-  (localDocListeners.get(path)||[]).forEach(fn=>{try{fn(makeDocSnapshot(path))}catch(e){}});
-}
-function makeDocSnapshot(path){
-  const exists=Object.prototype.hasOwnProperty.call(localDB.docs,path);
-  const value=exists?cloneData(localDB.docs[path]):undefined;
-  return {id:path.split('/').pop(),exists,data:()=>cloneData(value)};
-}
-function makeCollectionSnapshot(col){
-  const prefix=col+'/';
-  const docs=Object.keys(localDB.docs).filter(k=>k.startsWith(prefix)&&!k.slice(prefix.length).includes('/')).map(k=>({id:k.slice(prefix.length),data:()=>cloneData(localDB.docs[k])}));
-  return {docs};
-}
-function saveLocalDB(){
-  try{localStorage.setItem(LOCAL_DB_KEY,JSON.stringify(localDB));return true}
-  catch(e){throw new Error('O armazenamento local está cheio. Remova imagens ou limpe dados antigos.');}
-}
-function makeLocalDB(){
-  return {
-    doc(path){
-      return {
-        async get(){return makeDocSnapshot(path)},
-        async set(value){localDB.docs[path]=cloneData(value);saveLocalDB();notifyLocal(path)},
-        async update(patch){if(!Object.prototype.hasOwnProperty.call(localDB.docs,path))throw new Error('Registro não encontrado.');localDB.docs[path]={...localDB.docs[path],...cloneData(patch)};saveLocalDB();notifyLocal(path)},
-        async delete(){delete localDB.docs[path];saveLocalDB();notifyLocal(path)},
-        onSnapshot(callback,onError){
-          if(!localDocListeners.has(path))localDocListeners.set(path,[]);
-          const list=localDocListeners.get(path);list.push(callback);
-          try{callback(makeDocSnapshot(path))}catch(e){if(onError)onError(e)}
-          return ()=>{const i=list.indexOf(callback);if(i>=0)list.splice(i,1)};
-        },
-        async acquire(){return {acquired:true}}
-      };
-    },
-    collection(col){
-      return {onSnapshot(callback,onError){
-        if(!localListeners.has(col))localListeners.set(col,[]);
-        const list=localListeners.get(col);list.push(callback);
-        try{callback(makeCollectionSnapshot(col))}catch(e){if(onError)onError(e)}
-        return ()=>{const i=list.indexOf(callback);if(i>=0)list.splice(i,1)};
-      }};
-    }
-  };
-}
-window.addEventListener('storage',e=>{
-  if(e.key===LOCAL_DB_KEY){localDB=readLocalDB();['config','users','letters','images'].forEach(notifyLocal)}
-});
-try{session=JSON.parse(ls.g('xl_session')||'null')}catch(e){}
-if(session&&session.role==='user'&&(!session.slug||!session.ak))session=null;
-if(session&&session.role==='admin')view='inbox';
-
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3600)}
-async function run(fn,fail){try{await fn();return true}catch(e){toast(e&&e.code==='invalid_argument'?NOPERM:fail);return false}}
-
-async function calcMine(){const s=new Set();if(session&&session.role==='user')for(const l of letters){if(l.anon){if(l.owner_tag&&l.owner_tag===await tagOf(session.ak,l.id))s.add(l.id)}else if(l.author_id===session.slug)s.add(l.id)}mineIds=s}
-/* imagens: ficam no banco compartilhado (images/{id}), então o admin e o destinatário também veem */
-function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{let m=720,o;do{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);o=c.toDataURL('image/jpeg',.7);m=Math.round(m*.8)}while(o.length>190000&&m>200);res(o)};im.src=r.result};r.readAsDataURL(file)})}
-async function getImg(id){if(imgCache[id]!==undefined)return imgCache[id];try{const s=await db.doc('images/'+id).get(),d=s.exists?s.data().d:'';return imgCache[id]=(typeof d==='string'&&d.startsWith('data:image/'))?d:''}catch(e){return ''}}
-function loadImgs(root){root.querySelectorAll('img[data-im]').forEach(async el=>{const d=await getImg(el.dataset.im);if(d)el.src=d;else{const p=el.closest('.ph');if(p)p.remove()}})}
-
-/* LOGIN / CADASTRO */
-const modeNow=()=>document.querySelector('input[name=mode]:checked').value;
-function syncMode(){const m=modeNow(),setup=m==='admin'&&!cfgSet&&isEd,two=m==='reg'||setup;$('#pw2Box').hidden=!two;$('#lPw2').required=two;$('#lPwL').textContent=setup?'Crie o código do administrador (8+ caracteres)':m==='admin'?'Código do administrador':'Senha';$('#lGo').textContent=m==='reg'?'Criar conta':setup?'Definir código e entrar':'Entrar';$('#lPw').autocomplete=two?'new-password':'current-password';$('#lHint').hidden=m==='admin'}
-document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{syncMode();$('#lErr').classList.remove('show')}));
-async function enter(s,v){session=s;ls.s('xl_session',JSON.stringify(s));view=v;$('#lPw').value='';$('#lPw2').value='';await calcMine();render()}
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
- const name=$('#lName').value.trim().replace(/\s+/g,' '),pw=$('#lPw').value,m=modeNow(),er=$('#lErr'),btn=$('#lGo');
- const fail=t=>{er.textContent=t;er.classList.add('show')};er.classList.remove('show');
- if(!name)return;
- if(!db)return fail('O armazenamento local ainda está sendo iniciado. Recarregue a página.');
- const slug=m==='admin'?'admin':slugOf(name);if(!slug)return fail('Use letras ou números no nome.');
- busy=true;btn.disabled=true;
- try{
-  const ref=db.doc(m==='admin'?'config/admin':'users/'+slug);
-  if(m==='admin'){
-   const s=await ref.get(),c=s.exists&&s.data();
-   if(c&&c.hash){if(c.hash!==await hashPw(pw,c.salt))fail('Código de administrador incorreto.');else enter({name,role:'admin',slug:''},'inbox')}
-   else if(!isEd)fail('O código de administrador ainda não foi definido. Defina o primeiro código de administrador neste navegador.');
-   else if(pw.length<8)fail('Use um código com ao menos 8 caracteres.');
-   else if(pw!==$('#lPw2').value)fail('Os códigos não conferem.');
-   else{const salt=uid()+uid();await ref.set({salt,hash:await hashPw(pw,salt)});enter({name,role:'admin',slug:''},'inbox')}
-  }else if(m==='login'){
-   const s=await ref.get(),u=s.exists&&s.data();
-   if(!u||!u.name||u.hash!==await hashPw(pw,u.salt))fail('Nome ou senha incorretos.');
-   else enter({name:u.name,role:'user',slug,ak:await anonKey(pw,u.salt)},'write')
-  }else if(pw.length<4)fail('A senha precisa ter ao menos 4 caracteres.');
-  else if(pw!==$('#lPw2').value)fail('As senhas não conferem.');
-  else{
-   const l=await ref.acquire({holder:'r'+uid(),ttlMs:8000});
-   if(!l.acquired)fail('Alguém está criando esse nome agora. Tente de novo em alguns segundos.');
-   else{
-    const s=await ref.get();
-    if(s.exists&&s.data().name)fail('Esse nome já está em uso. Escolha outro ou entre com a sua senha.');
-    else{const salt=uid()+uid();await ref.set({name,salt,hash:await hashPw(pw,salt),created_at:new Date().toISOString()});enter({name,role:'user',slug,ak:await anonKey(pw,salt)},'write')}
-   }
-  }
- }catch(x){fail(x&&x.code==='invalid_argument'?NOPERM:'Não foi possível conectar. Tente de novo.')}
- busy=false;btn.disabled=false});
-function logout(){session=null;mineIds=new Set();ls.d('xl_session');editing=null;selId=null;view='write';render()}
-
-/* NAV */
-const unreadIn=()=>letters.filter(l=>l.to_user&&l.to_user===session.slug&&!l.read).length;
-function renderNav(){const n=$('#nav');if(!session){n.innerHTML='';return}
- let h=`<span class="chip">${session.role==='admin'?'📣 Admin':'💌'} ${esc(session.name)}</span>`;
- if(session.role==='user'){const u=unreadIn();h+=`<button class="btn sm ${view==='write'?'on':''}" data-v="write">✍ Escrever</button><button class="btn sm ${view==='inbox'?'on':''}" data-v="inbox">📬 Recebidas${u?' ('+u+')':''}</button><button class="btn sm ${view==='wall'?'on':''}" data-v="wall">🎭 Mural</button><button class="btn sm ${view==='mine'?'on':''}" data-v="mine">Minhas cartinhas</button>`}
- else h+=`<button class="btn sm on" data-v="inbox">Caixa de entrada</button>`;
- h+=`<button class="btn sm red" id="out">Sair</button>`;n.innerHTML=h;
- n.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view!=='write')editing=null;render()});$('#out').onclick=logout}
-function render(){
- $('#vLogin').hidden=!!session;$('#vApp').hidden=!session;renderNav();if(!session)return;
- const m=$('#vApp');(session.role==='admin'?renderAdmin:view==='mine'?renderMine:view==='inbox'?renderInbox:view==='wall'?renderWall:renderWrite)(m);loadImgs(m)}
-function refresh(){if(session&&view==='write'&&$('#wf')){renderNav();fillTo();return}render()}
-
-/* ESCREVER / EDITAR */
-function fillTo(){const s=$('#wDest');if(!s)return;const cur=s.dataset.v||'';
- s.innerHTML='<option value="">📣 Megafone (administrador)</option>'+users.filter(u=>u.slug!==session.slug).map(u=>`<option value="${esc(u.slug)}">💌 ${esc(u.name)}</option>`).join('');
- s.value=cur;if(s.value!==cur)s.value='';syncTo(false)}
-function syncTo(ch){const s=$('#wDest'),t=$('#wTo'),u=users.find(x=>x.slug===s.dataset.v);if(u){t.value=u.name;t.readOnly=true}else if(ch){t.readOnly=false;t.value=''}}
-function renderWrite(m){
- const L=editing?letters.find(x=>x.id===editing):null;if(editing&&!L)editing=null;
- const v=L||{to_user:'',to_name:'',title:'',message:'',paper:'amarelo'};
- draftImg='';draftImgChanged=false;
- const sent=mineIds.size;
- m.innerHTML=`<div class="titlebar">${L?'Editar cartinha':'Nova cartinha'}</div>
- <div class="cols"><form class="box panel" id="wf">
-  <h2><svg width="34" height="34"><use href="#heartcross"/></svg>${L?'Ajuste seu recado':'Escreva com o coração'}</h2>
-  <label for="wDest">Enviar para</label><select id="wDest" data-v="${esc(v.to_user||'')}"></select>
-  <div class="hint">Cartas diretas são entregues ao destinatário e também ficam disponíveis ao administrador. As do megafone vão para a caixa do administrador.</div>
-  <label class="chk" style="margin-top:14px"><input type="checkbox" id="wAnon" ${v.anon?'checked':''}> 🎭 Enviar como anônimo</label><div class="hint">Seu nome não é salvo na cartinha: nem o destinatário nem o administrador veem quem enviou. Cartas anônimas, inclusive as diretas, também aparecem no Mural para todos os usuários, com o nome do destinatário e o texto visíveis.</div>
-  <div class="row2"><div><label for="wTo">Para quem?</label><input type="text" id="wTo" maxlength="40" required value="${esc(v.to_name)}" ${v.to_user?'readonly':''} placeholder="Meu xuxu"></div>
-  <div><label for="wTi">Título</label><input type="text" id="wTi" maxlength="60" required value="${esc(v.title)}" placeholder="Você é minha bênção"></div></div>
-  <label for="wMs">Sua cartinha</label><textarea id="wMs" maxlength="3000" required placeholder="Querido(a)… Deus colocou você no meu caminho…">${esc(v.message)}</textarea>
-  <div class="count"><span id="cc">${v.message.length}</span>/3000</div>
-  <label>Cor do papel</label><div class="papers">${Object.entries(PAPERS).map(([k,c])=>`<label title="${k}"><input type="radio" name="paper" value="${k}" ${v.paper===k?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div>
-  <label>Anexar imagem</label>
-  <div class="imgbox"><input type="file" id="wFile" accept="image/*" aria-label="Escolher imagem">
-   <div class="hint">A foto vai junto com a cartinha e aparece para o destinatário ou para o administrador.</div>
-   <div id="prev"></div><button type="button" class="btn sm" id="rmImg" hidden style="margin-top:10px">Remover imagem</button></div>
-  <div class="err" id="wErr"></div>
-  <div class="acts"><button class="btn red" id="send" type="submit">📣 ${L?'Salvar alterações':'Enviar cartinha'}</button>${L?'<button type="button" class="btn" id="cancel">Cancelar</button>':''}</div>
- </form>
- <aside class="box panel"><h2>Inspiração</h2>
-  <div class="verse" style="margin-top:12px">“Acima de tudo, revistam-se do amor, que é o elo perfeito.”<small>COLOSSENSES 3:14</small></div>
-  <div class="verse" style="background:var(--red);transform:rotate(1deg)">“Há três coisas que permanecem: a fé, a esperança e o amor. Porém, o maior destes é o amor.”<small>1 CORÍNTIOS 13:13</small></div>
-  <p style="font-weight:600;margin-top:16px">Você já enviou <b>${sent}</b> cartinha${sent===1?'':'s'}.</p></aside></div>`;
- fillTo();
- const showPrev=()=>{$('#prev').innerHTML=draftImg?`<img src="${esc(draftImg)}" alt="Imagem anexada">`:'';$('#rmImg').hidden=!draftImg};
- if(L&&L.has_img)getImg(L.id).then(d=>{if(d&&!draftImgChanged&&$('#prev')){draftImg=d;showPrev()}});
- $('#wDest').onchange=e=>{e.target.dataset.v=e.target.value;syncTo(true)};
- $('#wMs').oninput=e=>$('#cc').textContent=e.target.value.length;
- $('#wFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{draftImg=await shrink(f);draftImgChanged=true;showPrev()}catch(x){toast('Não consegui ler essa imagem.')}};
- $('#rmImg').onclick=()=>{draftImg='';draftImgChanged=true;$('#wFile').value='';showPrev()};
- if(L)$('#cancel').onclick=()=>{editing=null;view='mine';render()};
- $('#wf').onsubmit=async e=>{e.preventDefault();if(busy)return;
-  const dest=$('#wDest').dataset.v,er=$('#wErr'),btn=$('#send');er.classList.remove('show');
-  if(dest&&!users.some(u=>u.slug===dest)){er.textContent='Destinatário não encontrado. Escolha outro.';er.classList.add('show');return}
-  if(!db){toast('Armazenamento indisponível.');return}
-  busy=true;btn.disabled=true;btn.textContent='Enviando…';
-  const id=L?L.id:uid(),now=new Date().toISOString(),has=draftImgChanged?!!draftImg:!!(L&&L.has_img);
-  const data={id,to_user:dest,to_name:$('#wTo').value.trim(),title:$('#wTi').value.trim(),message:$('#wMs').value.trim(),paper:(document.querySelector('input[name=paper]:checked')||{}).value||'amarelo',has_img:has,anon:$('#wAnon').checked,updated_at:now};
-  const ok=await run(async()=>{
-   if(draftImgChanged){if(draftImg){await db.doc('images/'+id).set({d:draftImg});imgCache[id]=draftImg}else{await db.doc('images/'+id).delete();delete imgCache[id]}}
-   const {author_id:_a,author_name:_n,owner_tag:_t,...rest}=L||{},who=data.anon?{owner_tag:await tagOf(session.ak,id)}:{author_id:session.slug,author_name:session.name};
-   await db.doc('letters/'+id).set({read:false,admin_read:false,created_at:now,...rest,...data,...who})
-  },'Não foi possível enviar. Tente de novo.');
-  busy=false;
-  if(!ok){btn.disabled=false;btn.textContent='Tentar de novo';return}
-  mineIds.add(id);
-  toast(L?'Cartinha atualizada!':dest?'Cartinha enviada direto para o destinatário! 💌':'Cartinha enviada pelo megafone! 📣');editing=null;view='mine';render()}}
-
-/* CARTÃO */
-// Em cartas diretas, "read" pertence ao destinatário. A leitura do admin é independente.
-const adminHasRead=l=>typeof l.admin_read==='boolean'?l.admin_read:(!l.to_user&&!!l.read);
-function letterCard(l,mode){const dn=l.to_user?((users.find(u=>u.slug===l.to_user)||{}).name||l.to_name):'';
- const ft=mode==='mine'
-  ?(pendingDel===l.id?`<div class="confirm">Excluir de vez?<button class="btn sm red" data-a="yes">Sim, excluir</button><button class="btn sm" data-a="no">Não</button></div>`:`<button class="btn sm blue" data-a="edit">✎ Editar</button><button class="btn sm" data-a="del">🗑 Excluir</button>`)+`<span class="tag">${l.to_user?'→ '+esc(dn):'📣 Megafone'}</span><span class="tag">${l.read?'Lida':'Enviada'}</span>${l.anon?'<span class="tag">🎭 Anônima</span>':''}`
-  :mode==='wall'?'<span class="tag">🎭 Anônimo</span>'
-  :mode==='admin'?`<span class="tag">De: ${l.anon?'🎭 Anônimo':esc(l.author_name||'Usuário')}</span><span class="tag">${l.to_user?'💌 Enviada diretamente':'📣 Enviada ao megafone'}</span><span class="tag">${adminHasRead(l)?'Lida pelo admin':'Não lida pelo admin'}</span>`+(adminHasRead(l)?'':`<button class="btn sm red" data-a="admin-read">✓ Marcar como lida pelo admin</button>`)
-  :`<span class="tag">De: ${l.anon?'🎭 Anônimo':esc(l.author_name)}</span>`+(l.read?'<span class="tag">Lida</span>':`<button class="btn sm red" data-a="read">✓ Marcar como lida</button>`);
- return `<article class="letter" style="--c:${PAPERS[l.paper]||PAPERS.amarelo}" data-id="${esc(l.id)}">
- <div class="hd"><b>PARA: ${esc(l.to_name)}</b><span>${fmt(l.created_at)}${l.updated_at&&l.updated_at!==l.created_at?' · editada':''}</span></div>
- <div class="bd"><h3>${esc(l.title)}</h3><p class="msg">${esc(l.message)}</p>${l.has_img?`<div class="ph"><img data-im="${esc(l.id)}" ${imgCache[l.id]?`src="${esc(imgCache[l.id])}"`:''} alt="Imagem da cartinha"></div>`:''}</div>
- <div class="ft">${ft}</div></article>`}
-function bind(m){m.querySelectorAll('.letter').forEach(el=>el.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;
- const id=el.dataset.id,L=letters.find(x=>x.id===id),a=b.dataset.a;if(!L)return;
- if(a==='edit'){editing=id;view='write';render();scrollTo(0,0)}
- else if(a==='del'){pendingDel=id;render()}
- else if(a==='no'){pendingDel=null;render()}
- else if(a==='yes'){busy=true;b.disabled=true;b.textContent='Excluindo…';const ok=await run(async()=>{await db.doc('letters/'+id).delete();if(L.has_img)await db.doc('images/'+id).delete()},'Não foi possível excluir.');busy=false;pendingDel=null;if(ok)toast('Cartinha excluída.');else render()}
- else if(a==='read'){busy=true;b.disabled=true;const ok=await run(()=>db.doc('letters/'+id).update({read:true}),'Não foi possível marcar como lida.');busy=false;if(!ok)b.disabled=false}
- else if(a==='admin-read'){busy=true;b.disabled=true;const patch={admin_read:true};if(!L.to_user)patch.read=true;const ok=await run(()=>db.doc('letters/'+id).update(patch),'Não foi possível registrar a leitura do administrador.');busy=false;if(ok)toast('Leitura do administrador registrada.');else b.disabled=false}}))}
-const emptyBox=(t,extra='')=>`<div class="box empty"><svg viewBox="0 0 420 320"><use href="#megaphone"/></svg><p>${t}</p>${extra}</div>`;
-
-/* MINHAS / RECEBIDAS */
-function renderMine(m){
- const mine=letters.filter(l=>mineIds.has(l.id)).sort(byDate);
- m.innerHTML=`<div class="titlebar">Minhas cartinhas</div><div class="list" style="max-width:720px">${mine.length?mine.map(l=>letterCard(l,'mine')).join(''):emptyBox('Nenhuma cartinha ainda. Que tal espalhar um pouco de amor?','<div class="acts" style="justify-content:center"><button class="btn red" data-go>✍ Escrever agora</button></div>')}</div>`;
- const g=m.querySelector('[data-go]');if(g)g.onclick=()=>{view='write';render()};bind(m)}
-function renderInbox(m){
- const rc=letters.filter(l=>l.to_user===session.slug).sort(byDate);
- m.innerHTML=`<div class="titlebar">Cartinhas recebidas</div><div class="list" style="max-width:720px">${rc.length?rc.map(l=>letterCard(l,'rcv')).join(''):emptyBox('Nenhuma cartinha para você ainda. Quem sabe alguém te escreve em breve!')}</div>`;bind(m)}
-
-/* MURAL: todas as cartinhas anônimas */
-function renderWall(m){
- const w=letters.filter(l=>l.anon).sort(byDate);
- m.innerHTML=`<div class="titlebar">Mural anônimo</div><div class="stats"><div class="stat"><b>${w.length}</b><span>Cartinhas anônimas</span></div><div class="stat"><b>${w.filter(l=>l.has_img).length}</b><span>Com foto</span></div></div>${w.length?`<div class="wall">${w.map(l=>letterCard(l,'wall')).join('')}</div>`:emptyBox('Ainda não há cartinhas anônimas no mural. Que tal enviar a primeira?')}`}
-
-/* ADMIN: todas as cartinhas, inclusive as diretas e as anônimas */
-function renderAdmin(m){
- const all=letters.slice().sort(byDate),direct=all.filter(l=>!!l.to_user),megaphone=all.filter(l=>!l.to_user),anonymous=all.filter(l=>!!l.anon);
- const unread=all.filter(l=>!adminHasRead(l)).length;
- const list=all.filter(l=>{
-  if(filter==='unread')return !adminHasRead(l);
-  if(filter==='direct')return !!l.to_user;
-  if(filter==='megaphone')return !l.to_user;
-  if(filter==='anonymous')return !!l.anon;
-  return true;
- });
- if(!list.find(l=>l.id===selId))selId=list[0]?.id||null;
- const sel=list.find(l=>l.id===selId);
- m.innerHTML=`<div class="titlebar">Todas as cartinhas</div>
- <p style="font-weight:600;margin:-8px 0 20px">O painel administrativo reúne cartas enviadas pelo megafone, diretamente a outros usuários e em modo anônimo. A identidade de quem envia uma carta anônima continua oculta.</p>
- <div class="stats"><div class="stat"><b>${all.length}</b><span>Total</span></div><div class="stat"><b>${unread}</b><span>Não lidas pelo admin</span></div><div class="stat"><b>${direct.length}</b><span>Diretas</span></div><div class="stat"><b>${megaphone.length}</b><span>Megafone</span></div><div class="stat"><b>${anonymous.length}</b><span>Anônimas</span></div><div class="stat"><b>${new Set(all.filter(l=>!l.anon&&l.author_id).map(l=>l.author_id)).size}</b><span>Autores identificados</span></div></div>
- <div class="inbox"><div><div class="filters"><button class="btn sm ${filter==='all'?'on':''}" data-f="all">Todas</button><button class="btn sm ${filter==='unread'?'on':''}" data-f="unread">Não lidas</button><button class="btn sm ${filter==='direct'?'on':''}" data-f="direct">Diretas</button><button class="btn sm ${filter==='megaphone'?'on':''}" data-f="megaphone">Megafone</button><button class="btn sm ${filter==='anonymous'?'on':''}" data-f="anonymous">Anônimas</button></div>
- <div class="items">${list.map(l=>`<button class="item ${l.id===selId?'sel':''}" data-id="${esc(l.id)}"><b>${adminHasRead(l)?'':'<span class="dot"></span>'}${esc(l.title)}${l.has_img?' 📷':''}</b><small>${l.anon?'🎭 Anônimo':esc(l.author_name||'Usuário')} → ${esc(l.to_name)} · ${l.to_user?'💌 Direta':'📣 Megafone'} · ${fmt(l.created_at)}</small></button>`).join('')||'<div class="box empty">Nenhuma cartinha neste filtro.</div>'}</div></div>
- <div>${sel?letterCard(sel,'admin'):emptyBox('Selecione uma cartinha para ler.')}</div></div>${isEd?`<div class="box panel" style="margin-top:28px;max-width:420px"><h2>Código de admin</h2><label for="nCode">Novo código (8+ caracteres)</label><input type="password" id="nCode" autocomplete="new-password"><div class="acts"><button class="btn blue" id="nSave">Salvar novo código</button></div></div>`:''}`;
- m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
- m.querySelectorAll('.item').forEach(b=>b.onclick=()=>{selId=b.dataset.id;render()});bind(m);
- const ns=$('#nSave');if(ns)ns.onclick=async()=>{const c=$('#nCode').value;if(c.length<8)return toast('Use ao menos 8 caracteres.');const salt=uid()+uid();if(await run(async()=>{await db.doc('config/admin').set({salt,hash:await hashPw(c,salt)})},'Não foi possível salvar.')){$('#nCode').value='';toast('Código de admin atualizado.')}}}
-
-/* INÍCIO — compatível com a execução no Canva Code, sem SDK do Claude */
-(async()=>{
- try{
-  db=makeLocalDB();
-  const adminSnap=await db.doc('config/admin').get();
-  cfgSet=!!(adminSnap.exists&&adminSnap.data().hash);
-  isEd=true; // primeiro administrador pode definir a senha neste navegador
-  syncMode();
-  db.doc('config/admin').onSnapshot(s=>{cfgSet=!!(s.exists&&s.data().hash);syncMode()});
-  db.collection('letters').onSnapshot(async s=>{letters=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.title!==undefined);await calcMine();refresh()});
-  db.collection('users').onSnapshot(s=>{users=s.docs.map(d=>({slug:d.id,name:d.data().name})).filter(u=>typeof u.name==='string'&&u.name).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));refresh()});
-  render();
- }catch(e){console.error(e);toast('Não foi possível iniciar o armazenamento local.');}
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+let session=null,profile=null,users=[],letters=[],view='write',filter='all',selId=null,busy=false;
+function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),4000)}
+function showErr(s){const e=$('#lErr');e.textContent=s;e.classList.add('show')}
+function mode(){return document.querySelector('input[name=mode]:checked').value}
+function syncMode(){const m=mode(),reg=m==='reg';$('#emailBox').classList.toggle('show',m!=='login');$('#lEmail').required=m!=='login';$('#lName').parentElement.querySelector('label')?.classList.toggle('optional-name',!reg);$('#lName').required=reg;$('#lName').previousElementSibling?.toggleAttribute('hidden',!reg);$('#lName').toggleAttribute('hidden',!reg);$('#pw2Box').hidden=!reg;$('#lPw2').required=reg;$('#lPwL').textContent='Senha';$('#lGo').textContent=reg?'Criar conta':'Entrar';$('#lHint').textContent=reg?'Use um e-mail válido e escolha seu nome público. Talvez seja necessário confirmar o cadastro pelo e-mail.':m==='admin'?'Entre com o e-mail e a senha da conta que recebeu a função de administrador.':'Entre com seu e-mail e senha.'}
+document.querySelectorAll('input[name=mode]').forEach(x=>x.addEventListener('change',syncMode));syncMode();
+async function loadProfile(){const {data,error}=await sb.from('profiles').select('id,display_name,role').eq('id',session.user.id).single();if(error)throw error;profile=data;}
+async function loadUsers(){const {data,error}=await sb.rpc('list_profiles');if(error)throw error;users=data||[];}
+async function loadLetters(){const {data,error}=await sb.from('letters').select('*').order('created_at',{ascending:false});if(error)throw error;letters=data||[];}
+async function reload(){await Promise.all([loadUsers(),loadLetters()]);render()}
+async function establish(s){session=s;await loadProfile();await reload();$('#vLogin').hidden=true;$('#vApp').hidden=false;view=profile.role==='admin'?'inbox':'write';render()}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;$('#lGo').disabled=true;$('#lErr').classList.remove('show');const email=$('#lEmail').value.trim(),name=$('#lName').value.trim().replace(/\s+/g,' '),password=$('#lPw').value,m=mode();try{
+ if(m==='reg'){if(password.length<8)throw new Error('Use uma senha com pelo menos 8 caracteres.');if(password!==$('#lPw2').value)throw new Error('As senhas não conferem.');if(!email)throw new Error('Informe seu e-mail.');const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name}}});if(error)throw error;if(data.session){await establish(data.session)}else{toast('Cadastro criado. Confira seu e-mail para confirmar a conta e depois entre.');}}
+ else{if(!email)throw new Error('Informe seu e-mail.');const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;await establish(data.session);if(m==='admin'&&profile.role!=='admin'){await sb.auth.signOut();session=null;profile=null;throw new Error('Esta conta ainda não tem permissão de administrador.');}if(m==='login'&&profile.role==='admin')toast('Acesso administrativo reconhecido.');}
+ }catch(x){showErr(x.message||'Não foi possível entrar.')}finally{busy=false;$('#lGo').disabled=false;}});
+async function logout(){await sb.auth.signOut();session=null;profile=null;letters=[];users=[];$('#vLogin').hidden=false;$('#vApp').hidden=true;$('#lPw').value='';renderNav()}
+function renderNav(){const n=$('#nav');if(!session){n.innerHTML='';return}let h=`<span class="chip">${profile.role==='admin'?'📣 Admin':'💌'} ${esc(profile.display_name)}</span>`;if(profile.role==='admin'){h+=`<button class="btn sm on" data-v="inbox">Caixa de entrada</button>`}else{h+=`<button class="btn sm ${view==='write'?'on':''}" data-v="write">✍ Escrever</button><button class="btn sm ${view==='inbox'?'on':''}" data-v="inbox">📬 Recebidas</button><button class="btn sm ${view==='wall'?'on':''}" data-v="wall">🎭 Mural</button><button class="btn sm ${view==='mine'?'on':''}" data-v="mine">Minhas cartinhas</button>`}h+='<button class="btn sm red" id="out">Sair</button>';n.innerHTML=h;n.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});$('#out').onclick=logout}
+function card(l,kind){const recipient=l.recipient_id?users.find(u=>u.id===l.recipient_id)?.display_name||l.to_name:'Megafone';let tags='';if(kind==='admin')tags=`<span class="tag">De: ${l.is_anonymous?'🎭 Anônimo':esc(users.find(u=>u.id===l.author_id)?.display_name||'Usuário')}</span><span class="tag">${l.recipient_id?'💌 Direta':'📣 Megafone'}</span><span class="tag">${l.admin_read?'Lida pelo admin':'Não lida pelo admin'}</span>${l.admin_read?'':`<button class="btn sm red" data-a="admin-read">✓ Marcar como lida pelo admin</button>`}<button class="btn sm" data-a="delete">🗑 Excluir</button>`;else if(kind==='mine')tags=`<span class="tag">→ ${esc(recipient)}</span><span class="tag">${l.recipient_read?'Lida':'Enviada'}</span>${l.is_anonymous?'<span class="tag">🎭 Anônima</span>':''}`;else if(kind==='wall')tags='<span class="tag">🎭 Anônima</span>';else tags=`<span class="tag">De: ${l.is_anonymous?'🎭 Anônimo':esc(users.find(u=>u.id===l.author_id)?.display_name||'Usuário')}</span>${l.recipient_read?'<span class="tag">Lida</span>':`<button class="btn sm red" data-a="read">✓ Marcar como lida</button>`}`;
+ return `<article class="letter" style="--c:${PAPERS[l.paper]||PAPERS.amarelo}" data-id="${l.id}"><div class="hd"><b>PARA: ${esc(l.to_name)}</b><span>${fmt(l.created_at)}</span></div><div class="bd"><h3>${esc(l.title)}</h3><p class="msg">${esc(l.message)}</p></div><div class="ft">${tags}</div></article>`}
+async function cardAction(e){const b=e.target.closest('[data-a]');if(!b)return;const el=b.closest('.letter'),l=letters.find(x=>x.id===el.dataset.id);if(!l)return;const a=b.dataset.a;try{b.disabled=true;if(a==='read'){const {error}=await sb.from('letters').update({recipient_read:true}).eq('id',l.id);if(error)throw error;}if(a==='admin-read'){const {error}=await sb.rpc('mark_letter_admin_read',{p_letter_id:l.id});if(error)throw error;}if(a==='delete'){if(!confirm('Excluir esta cartinha permanentemente?'))return;const {error}=await sb.from('letters').delete().eq('id',l.id);if(error)throw error;}await reload();}catch(x){toast(x.message||'Não foi possível concluir a ação.');b.disabled=false}}
+function bindCards(){document.querySelectorAll('.letter').forEach(x=>x.addEventListener('click',cardAction))}
+const empty=t=>`<div class="box empty"><svg viewBox="0 0 420 320"><use href="#megaphone"/></svg><p>${t}</p></div>`;
+function renderWrite(m){m.innerHTML=`<div class="titlebar">Nova cartinha</div><div class="cols"><form class="box panel" id="wf"><h2>💌 Escreva com o coração</h2><label for="wDest">Enviar para</label><select id="wDest"><option value="">📣 Megafone (administrador)</option>${users.filter(u=>u.id!==session.user.id).map(u=>`<option value="${u.id}">💌 ${esc(u.display_name)}</option>`).join('')}</select><div class="hint">Cartas do megafone vão para a administração. Cartas diretas são entregues ao destinatário.</div><label class="chk" style="margin-top:14px"><input type="checkbox" id="wAnon"> 🎭 Enviar como anônimo</label><div class="hint">Cartinhas anônimas não armazenam o ID do remetente e aparecem no mural para todos os usuários. O destinatário e o conteúdo ficam visíveis no mural.</div><div class="row2"><div><label for="wTo">Para quem?</label><input type="text" id="wTo" maxlength="40" required placeholder="Meu xuxu"></div><div><label for="wTi">Título</label><input type="text" id="wTi" maxlength="60" required placeholder="Você é minha bênção"></div></div><label for="wMs">Sua cartinha</label><textarea id="wMs" maxlength="3000" required placeholder="Querido(a)… Deus colocou você no meu caminho…"></textarea><div class="count"><span id="cc">0</span>/3000</div><label>Cor do papel</label><div class="papers">${Object.entries(PAPERS).map(([k,c],i)=>`<label><input type="radio" name="paper" value="${k}" ${i===0?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div><div class="notice">O envio de imagens será ativado na próxima etapa, por uma função segura, para não associar anexos anônimos à conta do remetente.</div><div class="err" id="wErr"></div><div class="acts"><button class="btn red" id="send" type="submit">📣 Enviar cartinha</button></div></form><aside class="box panel"><h2>Inspiração</h2><div class="verse">“Acima de tudo, revistam-se do amor, que é o elo perfeito.”<small>COLOSSENSES 3:14</small></div><div class="verse" style="background:var(--red)">“Há três coisas que permanecem: a fé, a esperança e o amor. Porém, o maior destes é o amor.”<small>1 CORÍNTIOS 13:13</small></div></aside></div>`;$('#wDest').onchange=()=>{const u=users.find(x=>x.id===$('#wDest').value);if(u)$('#wTo').value=u.display_name};$('#wMs').oninput=e=>$('#cc').textContent=e.target.value.length;$('#wf').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('#send').disabled=true;try{const anon=$('#wAnon').checked,dest=$('#wDest').value||null,toName=$('#wTo').value.trim();if(!dest&&!toName)throw new Error('Informe para quem é a cartinha.');const row={author_id:anon?null:session.user.id,recipient_id:dest,to_name:toName,title:$('#wTi').value.trim(),message:$('#wMs').value.trim(),paper:document.querySelector('input[name=paper]:checked').value,is_anonymous:anon,has_image:false,image_path:null};const {error}=await sb.from('letters').insert(row);if(error)throw error;toast('Cartinha enviada! 💌');view='mine';await reload()}catch(x){$('#wErr').textContent=x.message||'Não foi possível enviar.';$('#wErr').classList.add('show')}finally{busy=false;$('#send').disabled=false}}}
+function renderMine(m){const a=letters.filter(l=>!l.is_anonymous&&l.author_id===session.user.id);m.innerHTML=`<div class="titlebar">Minhas cartinhas</div><div class="list" style="max-width:720px">${a.length?a.map(l=>card(l,'mine')).join(''):empty('Você ainda não enviou cartinhas identificadas.')}</div>`;bindCards()}
+function renderInbox(m){const a=letters.filter(l=>l.recipient_id===session.user.id);m.innerHTML=`<div class="titlebar">Cartinhas recebidas</div><div class="list" style="max-width:720px">${a.length?a.map(l=>card(l,'inbox')).join(''):empty('Nenhuma cartinha para você ainda.')}</div>`;bindCards()}
+function renderWall(m){const a=letters.filter(l=>l.is_anonymous);m.innerHTML=`<div class="titlebar">Mural anônimo</div><div class="stats"><div class="stat"><b>${a.length}</b><span>Cartinhas anônimas</span></div></div>${a.length?`<div class="wall">${a.map(l=>card(l,'wall')).join('')}</div>`:empty('Ainda não há cartinhas anônimas no mural.')}`;bindCards()}
+function renderAdmin(m){const all=letters,filtered=all.filter(l=>filter==='unread'?!l.admin_read:filter==='direct'?!!l.recipient_id:filter==='megaphone'?!l.recipient_id:filter==='anonymous'?l.is_anonymous:true);m.innerHTML=`<div class="titlebar">Todas as cartinhas</div><p style="font-weight:600;margin:-8px 0 20px">O painel reúne cartinhas do megafone, diretas e anônimas. Cartinhas anônimas não possuem autor associado.</p><div class="stats"><div class="stat"><b>${all.length}</b><span>Total</span></div><div class="stat"><b>${all.filter(l=>!l.admin_read).length}</b><span>Não lidas</span></div><div class="stat"><b>${all.filter(l=>!!l.recipient_id).length}</b><span>Diretas</span></div><div class="stat"><b>${all.filter(l=>!l.recipient_id).length}</b><span>Megafone</span></div><div class="stat"><b>${all.filter(l=>l.is_anonymous).length}</b><span>Anônimas</span></div></div><div class="filters">${[['all','Todas'],['unread','Não lidas'],['direct','Diretas'],['megaphone','Megafone'],['anonymous','Anônimas']].map(([k,t])=>`<button class="btn sm ${filter===k?'on':''}" data-f="${k}">${t}</button>`).join('')}</div><div class="list">${filtered.length?filtered.map(l=>card(l,'admin')).join(''):empty('Nenhuma cartinha neste filtro.')}</div>`;m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});bindCards()}
+function render(){renderNav();if(!session)return;$('#vLogin').hidden=true;$('#vApp').hidden=false;const m=$('#vApp');if(profile.role==='admin')renderAdmin(m);else if(view==='inbox')renderInbox(m);else if(view==='wall')renderWall(m);else if(view==='mine')renderMine(m);else renderWrite(m)}
+(async()=>{try{const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await establish(data.session);else renderNav();sb.auth.onAuthStateChange((_event,s)=>{if(!s){session=null;profile=null;$('#vLogin').hidden=false;$('#vApp').hidden=true;renderNav()}})}catch(e){showErr('Falha ao iniciar: '+(e.message||'verifique a configuração do Supabase.'))}})();
 })();
-})();
-</script>
-</body>
-</html>
+</script></body></html>
