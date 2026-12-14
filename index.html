@@ -152,13 +152,10 @@ footer b{color:var(--yellow)}
      </div>
      <form id="loginForm" class="box login" autocomplete="off">
       <h2>Entrar no megafone</h2>
-      <label for="lName">Nome de usuário</label><input type="text" id="lName" maxlength="30" required placeholder="Escolha seu nome"><label for="lPass">Senha</label><input type="password" id="lPass" minlength="8" required placeholder="Mínimo de 8 caracteres"><p class="hint" id="authHint">Entre com seu usuário e senha cadastrados.</p><button type="button" class="btn sm" id="authMode">Criar uma conta</button><label>Tipo de acesso</label>
-      <div class="seg">
-       <label><input type="radio" name="role" value="user" checked><span>💌 Usuário padrão</span></label> <label><input type="radio" name="role" value="admin"><span>📣 Administrador</span></label>
-      </div>
-      <div id="codeBox" hidden>
-       <label for="lCode">Código do administrador</label> <input type="text" id="lCode" placeholder="Código de acesso">
-      </div>
+      <label for="lEmail">E-mail</label><input type="email" id="lEmail" autocomplete="email" required placeholder="voce@exemplo.com">
+      <div id="usernameBox" hidden><label for="lName">Nome de usuário</label><input type="text" id="lName" maxlength="30" autocomplete="username" placeholder="Escolha um nome exclusivo"></div>
+      <label for="lPass">Senha</label><input type="password" id="lPass" minlength="8" required autocomplete="current-password" placeholder="Mínimo de 8 caracteres">
+      <p class="hint" id="authHint">Entre com seu e-mail e senha cadastrados.</p><button type="button" class="btn sm" id="authMode">Criar uma conta</button>
       <div class="err" id="lErr"></div>
       <div class="acts">
        <button class="btn red" type="submit">Entrar</button>
@@ -182,44 +179,80 @@ footer b{color:var(--yellow)}
    <b>XUXU LOVE</b> · Espalhe amor pelo megafone · “Amai-vos uns aos outros” (João 13:34)
   </footer>
   <div class="toast" id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
 (function(){
-const ADMIN_CODE='XUXU2026';
+'use strict';
+/*
+  CONFIGURAÇÃO: substitua pelos dados do seu projeto Supabase.
+  Use a Project URL e a chave publishable (ou anon). NUNCA use service_role no navegador.
+*/
+const SUPABASE_URL='https://SEU-PROJETO.supabase.co';
+const SUPABASE_ANON_KEY='SUA_CHAVE_PUBLISHABLE_OU_ANON';
+const STORAGE_BUCKET='letter-photos';
+if(!window.supabase){alert('Não foi possível carregar o Supabase. Verifique sua conexão.');return}
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const PAPERS={amarelo:'#fff2a8',rosa:'#ffc9e0',azul:'#c6defa',menta:'#c5f2e3',branco:'#ffffff'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const uid=()=>crypto.randomUUID();
 const fmt=iso=>{try{return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+let letters=[],session=null,view='write',editing=null,pendingDel=null,busy=false,selId=null,filter='all',draftImg=null,draftImgChanged=false,authMode='login';
 
-/* fallback local quando o SDK não existe (só para pré-visualização) */
-if(!window.dataSdk){let rows=JSON.parse(localStorage.getItem('xl_mock')||'[]'),h;const save=()=>{localStorage.setItem('xl_mock',JSON.stringify(rows));h&&h.onDataChanged(rows.slice())};
- window.dataSdk={init:async x=>{h=x;h.onDataChanged(rows.slice());return{isOk:true}},create:async r=>{rows.push({...r,__backendId:uid()});save();return{isOk:true}},update:async r=>{rows=rows.map(x=>x.__backendId===r.__backendId?r:x);save();return{isOk:true}},delete:async r=>{rows=rows.filter(x=>x.__backendId!==r.__backendId);save();return{isOk:true}}}}
-
-let letters=[],session=JSON.parse(localStorage.getItem('xl_session')||'null'),view='write',editing=null,pendingDel=null,busy=false,selId=null,filter='all',draftImg='',draftImgChanged=false,authMode='login';
-
-/* imagens anexadas ficam guardadas neste aparelho */
-const imgKey=u=>'xl_img_'+u;
-const getLocalImg=u=>localStorage.getItem(imgKey(u))||'';
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
-function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(file)})}
-const imgOf=l=>getLocalImg(l.uid)||l.image_url||'';
+function failAuth(t){const er=$('#lErr');er.textContent=t;er.classList.add('show')}
+function imgOf(l){if(l.image_path){const {data}=db.storage.from(STORAGE_BUCKET).getPublicUrl(l.image_path);return data.publicUrl}return l.image_url||''}
+function fileToBlob(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>{const im=new Image();im.onerror=reject;im.onload=()=>{const max=1200,k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error('Falha ao preparar imagem')),'image/jpeg',.78)};im.src=r.result};r.readAsDataURL(file)})}
+async function loadProfile(user){
+ const {data,error}=await db.from('profiles').select('id,username,role').eq('id',user.id).single();
+ if(error)throw error;
+ return {id:user.id,name:data.username||user.email,role:data.role||'user'};
+}
+async function loadLetters(){
+ if(!session){letters=[];return}
+ let q=db.from('letters').select('*').order('created_at',{ascending:false});
+ if(session.role!=='admin')q=q.or(`owner_id.eq.${session.id},publish_timeline.eq.true`);
+ const {data,error}=await q;
+ if(error)throw error;
+ letters=(data||[]).map(x=>({...x,__backendId:x.id,uid:x.id,author_id:x.owner_id,author_name:x.author_name,image_url:x.image_url||'',show_author:x.show_author,read:x.read}));
+}
+async function refresh(){try{await loadLetters();render()}catch(e){console.error(e);toast('Erro ao carregar cartinhas: '+(e.message||'verifique as políticas RLS'))}}
 
-/* LOGIN */
-document.querySelectorAll('input[name=role]').forEach(r=>r.addEventListener('change',()=>{$('#codeBox').hidden=document.querySelector('input[name=role]:checked').value!=='admin'}));
-const accountKey='xl_accounts_v1';
- const readAccounts=()=>{try{return JSON.parse(localStorage.getItem(accountKey)||'[]')}catch(e){return []}};
- const hashPassword=async value=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')};
- $('#authMode').onclick=()=>{authMode=authMode==='login'?'register':'login';$('#authMode').textContent=authMode==='login'?'Criar uma conta':'Já tenho uma conta';$('#authHint').textContent=authMode==='login'?'Entre com seu usuário e senha cadastrados.':'Cadastre um nome exclusivo e uma senha com pelo menos 8 caracteres.'};
- $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();
-  const name=$('#lName').value.trim(),normalized=name.toLocaleLowerCase('pt-BR'),password=$('#lPass').value,role=document.querySelector('input[name=role]:checked').value,er=$('#lErr');er.classList.remove('show');
-  const fail=t=>{er.textContent=t;er.classList.add('show')};if(!name||!password)return;
-  if(role==='admin'){if($('#lCode').value.trim().toUpperCase()!==ADMIN_CODE){fail('Código de administrador incorreto.');return}session={name,role,author_id:'admin'};localStorage.setItem('xl_session',JSON.stringify(session));view='inbox';render();return}
-  if(password.length<8){fail('A senha precisa ter pelo menos 8 caracteres.');return}
-  const accounts=readAccounts(),account=accounts.find(a=>a.normalized===normalized),password_hash=await hashPassword(password);
-  if(authMode==='register'){if(account){fail('Esse nome de usuário já está em uso.');return}const a={id:'u_'+uid(),name,normalized,password_hash};accounts.push(a);localStorage.setItem(accountKey,JSON.stringify(accounts));session={name:a.name,role:'user',author_id:a.id}}
-  else{if(!account||account.password_hash!==password_hash){fail('Nome de usuário ou senha incorretos.');return}session={name:account.name,role:'user',author_id:account.id}}
-  localStorage.setItem('xl_session',JSON.stringify(session));view='write';render()});
- function logout(){session=null;localStorage.removeItem('xl_session');editing=null;selId=null;render()}
+function setAuthMode(){
+ authMode=authMode==='login'?'register':'login';
+ $('#authMode').textContent=authMode==='login'?'Criar uma conta':'Já tenho uma conta';
+ $('#usernameBox').hidden=authMode!=='register';
+ $('#lName').required=authMode==='register';
+ $('#lPass').autocomplete=authMode==='register'?'new-password':'current-password';
+ $('#authHint').textContent=authMode==='login'?'Entre com seu e-mail e senha cadastrados.':'Cadastre e-mail, nome de usuário exclusivo e senha com pelo menos 8 caracteres.';
+ $('#lErr').classList.remove('show');
+}
+$('#authMode').onclick=setAuthMode;
+$('#loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('#lErr').classList.remove('show');
+ const email=$('#lEmail').value.trim().toLowerCase(),password=$('#lPass').value;
+ try{
+  let result;
+  if(authMode==='register'){
+   const username=$('#lName').value.trim();
+   if(username.length<3){failAuth('O nome de usuário precisa ter pelo menos 3 caracteres.');return}
+   if(password.length<8){failAuth('A senha precisa ter pelo menos 8 caracteres.');return}
+   result=await db.auth.signUp({email,password,options:{data:{username}}});
+   if(result.error)throw result.error;
+   if(!result.data.session){toast('Conta criada. Confirme seu e-mail pelo link enviado para entrar.');return}
+   session=await loadProfile(result.data.user);
+  }else{
+   result=await db.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   session=await loadProfile(result.data.user);
+  }
+  view=session.role==='admin'?'inbox':'write';
+  await refresh();
+ }catch(err){console.error(err);failAuth(err.message||'Não foi possível autenticar.')}
+});
+async function logout(){
+ await db.auth.signOut();session=null;letters=[];editing=null;selId=null;view='write';render();
+}
 
 /* NAV */
 function renderNav(){const n=$('#nav');if(!session){n.innerHTML='';return}
@@ -227,23 +260,17 @@ function renderNav(){const n=$('#nav');if(!session){n.innerHTML='';return}
  if(session.role==='user')h+=`<button class="btn sm ${view==='timeline'?'on':''}" data-v="timeline">🌎 Timeline</button><button class="btn sm ${view==='write'?'on':''}" data-v="write">✍ Escrever</button><button class="btn sm ${view==='mine'?'on':''}" data-v="mine">Minhas cartinhas</button>`;
  else h+=`<button class="btn sm on" data-v="inbox">Caixa de entrada</button>`;
  h+=`<button class="btn sm red" id="out">Sair</button>`;n.innerHTML=h;
- n.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view!=='write')editing=null;render()});$('#out').onclick=logout}
-
-function render(){
- $('#vLogin').hidden=!!session;$('#vApp').hidden=!session;renderNav();if(!session)return;
- const m=$('#vApp');
- if(session.role==='admin')return renderAdmin(m);
- if(view==='mine')return renderMine(m);
- if(view==='timeline')return renderTimeline(m);
- renderWrite(m)}
+ n.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view!=='write')editing=null;render()});
+ $('#out').onclick=logout;
+}
+function render(){ $('#vLogin').hidden=!!session;$('#vApp').hidden=!session;renderNav();if(!session)return;const m=$('#vApp');if(session.role==='admin')return renderAdmin(m);if(view==='mine')return renderMine(m);if(view==='timeline')return renderTimeline(m);renderWrite(m)}
 
 /* ESCREVER / EDITAR */
 function renderWrite(m){
- const L=editing?letters.find(x=>x.__backendId===editing):null;
- if(editing&&!L){editing=null}
- const v=L||{to_name:'',title:'',message:'',paper:'amarelo',image_url:''};
- draftImg=L?getLocalImg(L.uid):'';draftImgChanged=false;
- const mine=letters.filter(l=>l.author_id===session.author_id).length;
+ const L=editing?letters.find(x=>x.__backendId===editing):null;if(editing&&!L)editing=null;
+ const v=L||{to_name:'',title:'',message:'',paper:'amarelo',image_url:'',image_path:null};
+ draftImg=null;draftImgChanged=false;
+ const mine=letters.filter(l=>l.author_id===session.id).length;
  m.innerHTML=`<div class="titlebar">${L?'Editar cartinha':'Nova cartinha'}</div>
  <div class="cols"><form class="box panel" id="wf">
   <h2><svg width="34" height="34"><use href="#heartcross"/></svg>${L?'Ajuste seu recado':'Escreva com o coração'}</h2>
@@ -253,79 +280,63 @@ function renderWrite(m){
   <div class="count"><span id="cc">${v.message.length}</span>/3000</div>
   <label>Cor do papel</label><div class="papers">${Object.entries(PAPERS).map(([k,c])=>`<label title="${k}"><input type="radio" name="paper" value="${k}" ${v.paper===k?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div>
   <label>Privacidade e publicação</label><label style="text-transform:none;letter-spacing:0"><input type="checkbox" id="wTimeline" ${v.publish_timeline?'checked':''}> Publicar esta cartinha na timeline</label><label style="text-transform:none;letter-spacing:0"><input type="checkbox" id="wShowName" ${v.show_author?'checked':''}> Mostrar meu nome como remetente</label><div class="hint">Somente cartinhas autorizadas aparecem na timeline.</div><label>Anexar imagem</label>
-  <div class="imgbox"><input type="file" id="wFile" accept="image/*" aria-label="Escolher imagem">
-   <div class="hint">Anexos locais ficam neste aparelho. Para compartilhar fotos, use uma URL pública ou configure armazenamento no servidor.</div>
-   <input type="text" id="wUrl" placeholder="https://… (link da imagem, opcional)" value="${esc(v.image_url)}" style="margin-top:8px">
-   <div id="prev"></div>
-   <button type="button" class="btn sm" id="rmImg" hidden style="margin-top:10px">Remover imagem</button></div>
-  <div class="err" id="wErr"></div>
-  <div class="acts"><button class="btn red" id="send" type="submit">📣 ${L?'Salvar alterações':'Anunciar no megafone'}</button>${L?'<button type="button" class="btn" id="cancel">Cancelar</button>':''}</div>
- </form>
- <aside class="box panel"><h2>Inspiração</h2>
-  <div class="verse" style="margin-top:12px">“Acima de tudo, revistam-se do amor, que é o elo perfeito.”<small>COLOSSENSES 3:14</small></div>
-  <div class="verse" style="background:var(--red);transform:rotate(1deg)">“Há três coisas que permanecem: a fé, a esperança e o amor. Porém, o maior destes é o amor.”<small>1 CORÍNTIOS 13:13</small></div>
-  <p style="font-weight:600;margin-top:16px">Você já enviou <b>${mine}</b> cartinha${mine===1?'':'s'}.</p></aside></div>`;
- const showPrev=()=>{const u=draftImg||$('#wUrl').value.trim();$('#prev').innerHTML=u?`<img src="${esc(u)}" alt="Imagem anexada" onerror="this.remove()">`:'';$('#rmImg').hidden=!u};
- showPrev();
- $('#wMs').oninput=e=>$('#cc').textContent=e.target.value.length;
- $('#wUrl').oninput=showPrev;
- $('#wFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{draftImg=await shrink(f);draftImgChanged=true;showPrev()}catch(x){toast('Não consegui ler essa imagem.')}};
- $('#rmImg').onclick=()=>{draftImg='';draftImgChanged=true;$('#wUrl').value='';$('#wFile').value='';showPrev()};
+  <div class="imgbox"><input type="file" id="wFile" accept="image/jpeg,image/png,image/webp" aria-label="Escolher imagem">
+   <div class="hint">As imagens são enviadas ao armazenamento seguro do Supabase.</div>
+   <input type="text" id="wUrl" placeholder="https://… (link externo opcional)" value="${esc(v.image_url)}" style="margin-top:8px">
+   <div id="prev"></div><button type="button" class="btn sm" id="rmImg" hidden style="margin-top:10px">Remover imagem</button></div>
+  <div class="err" id="wErr"></div><div class="acts"><button class="btn red" id="send" type="submit">📣 ${L?'Salvar alterações':'Anunciar no megafone'}</button>${L?'<button type="button" class="btn" id="cancel">Cancelar</button>':''}</div>
+ </form><aside class="box panel"><h2>Inspiração</h2><div class="verse" style="margin-top:12px">“Acima de tudo, revistam-se do amor, que é o elo perfeito.”<small>COLOSSENSES 3:14</small></div><div class="verse" style="background:var(--red);transform:rotate(1deg)">“Há três coisas que permanecem: a fé, a esperança e o amor. Porém, o maior destes é o amor.”<small>1 CORÍNTIOS 13:13</small></div><p style="font-weight:600;margin-top:16px">Você já enviou <b>${mine}</b> cartinha${mine===1?'':'s'}.</p></aside></div>`;
+ let existingImage=imgOf(v);
+ const showPrev=()=>{const u=draftImg?URL.createObjectURL(draftImg):$('#wUrl').value.trim()||(!draftImgChanged?existingImage:'');$('#prev').innerHTML=u?`<img src="${esc(u)}" alt="Imagem anexada" onerror="this.remove()">`:'';$('#rmImg').hidden=!u};
+ showPrev();$('#wMs').oninput=e=>$('#cc').textContent=e.target.value.length;$('#wUrl').oninput=showPrev;
+ $('#wFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){toast('Use uma imagem JPG, PNG ou WebP.');e.target.value='';return}draftImg=f;draftImgChanged=true;showPrev()};
+ $('#rmImg').onclick=()=>{draftImg=null;draftImgChanged=true;$('#wUrl').value='';$('#wFile').value='';showPrev()};
  if(L)$('#cancel').onclick=()=>{editing=null;view='mine';render()};
- $('#wf').onsubmit=async e=>{e.preventDefault();if(busy)return;
-  if(letters.length>=990){toast('Limite de cartinhas atingido.');return}
-  const url=$('#wUrl').value.trim();
-  if(url&&!/^https?:\/\//i.test(url)){const er=$('#wErr');er.textContent='O link da imagem precisa começar com http:// ou https://';er.classList.add('show');return}
-  const now=new Date().toISOString(),btn=$('#send');busy=true;btn.disabled=true;btn.textContent='Enviando…';
-  const data={to_name:$('#wTo').value.trim(),title:$('#wTi').value.trim(),message:$('#wMs').value.trim(),paper:document.querySelector('input[name=paper]:checked').value,image_url:url,publish_timeline:$("#wTimeline").checked,show_author:$("#wShowName").checked,updated_at:now};
-  let id=L?L.uid:uid();
-  if(draftImgChanged||!L){try{draftImg?localStorage.setItem(imgKey(id),draftImg):localStorage.removeItem(imgKey(id))}catch(x){toast('Imagem grande demais para guardar aqui; use um link.')}}
-  const r=L?await dataSdk.update({...L,...data}):await dataSdk.create({...data,uid:id,author_id:session.author_id,author_name:session.name,read:false,created_at:now});
-  busy=false;
-  if(!r.isOk){toast('Não foi possível enviar. Tente de novo.');btn.disabled=false;btn.textContent='Tentar de novo';return}
-  toast(L?'Cartinha atualizada!':'Cartinha enviada pelo megafone! 📣');editing=null;view='mine';render()}}
+ $('#wf').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;const err=$('#wErr');err.classList.remove('show');
+  const btn=$('#send');busy=true;btn.disabled=true;btn.textContent='Enviando…';
+  try{
+   const now=new Date().toISOString(),id=L?L.id:uid();let image_path=L?.image_path||null;
+   const url=$('#wUrl').value.trim();if(url&&!/^https?:\/\//i.test(url))throw new Error('O link da imagem precisa começar com http:// ou https://');
+   if(draftImgChanged){
+    if(image_path){await db.storage.from(STORAGE_BUCKET).remove([image_path]);image_path=null}
+    if(draftImg){const blob=await fileToBlob(draftImg);image_path=`${session.id}/${id}.jpg`;const {error}=await db.storage.from(STORAGE_BUCKET).upload(image_path,blob,{contentType:'image/jpeg',upsert:true});if(error)throw error}
+   }
+   const data={to_name:$('#wTo').value.trim(),title:$('#wTi').value.trim(),message:$('#wMs').value.trim(),paper:document.querySelector('input[name=paper]:checked').value,image_url:url||null,image_path,publish_timeline:$('#wTimeline').checked,show_author:$('#wShowName').checked,updated_at:now};
+   let result;
+   if(L)result=await db.from('letters').update(data).eq('id',L.id).eq('owner_id',session.id);
+   else result=await db.from('letters').insert({...data,id,owner_id:session.id,author_name:session.name,read:false,created_at:now});
+   if(result.error)throw result.error;
+   toast(L?'Cartinha atualizada!':'Cartinha enviada pelo megafone! 📣');editing=null;view='mine';await refresh();
+  }catch(ex){console.error(ex);err.textContent=ex.message||'Não foi possível enviar.';err.classList.add('show');btn.disabled=false;btn.textContent='Tentar novamente'}
+  finally{busy=false}
+ };
+}
 
-/* MINHAS */
-function letterCard(l,mode){const img=imgOf(l);
- return `<article class="letter" style="--c:${PAPERS[l.paper]||PAPERS.amarelo}" data-id="${l.__backendId}">
+/* CARTINHAS */
+function letterCard(l,mode){const img=imgOf(l);return `<article class="letter" style="--c:${PAPERS[l.paper]||PAPERS.amarelo}" data-id="${l.__backendId}">
  <div class="hd"><b>PARA: ${esc(l.to_name)}</b><span>${fmt(l.created_at)}${l.updated_at&&l.updated_at!==l.created_at?' · editada':''}</span></div>
  <div class="bd"><h3>${esc(l.title)}</h3><p class="msg">${esc(l.message)}</p>${img?`<div class="ph"><img src="${esc(img)}" alt="Imagem da cartinha" onerror="this.closest('.ph').remove()"></div>`:''}</div>
  <div class="ft">${mode==='mine'?(pendingDel===l.__backendId?`<div class="confirm">Excluir de vez?<button class="btn sm red" data-a="yes">Sim, excluir</button><button class="btn sm" data-a="no">Não</button></div>`:`<button class="btn sm blue" data-a="edit">✎ Editar</button><button class="btn sm" data-a="del">🗑 Excluir</button>`)+(l.read?'<span class="tag">Lida pelo admin</span>':'<span class="tag">Enviada</span>'):''}
  ${mode==='timeline'?`<span class="tag">De: ${l.show_author?esc(l.author_name||'Remetente'):'Anônimo'}</span>`:''}${mode==='admin'?`<span class="tag">De: ${esc(l.author_name)}</span>${l.read?'<span class="tag">Lida</span>':`<button class="btn sm red" data-a="read">✓ Marcar como lida</button>`}`:''}</div></article>`}
-function renderTimeline(m){
- const feed=letters.filter(l=>l.publish_timeline===true).sort((a,b)=>b.created_at.localeCompare(a.created_at));
- m.innerHTML=`<div class="titlebar">Timeline do amor</div><p style="margin:-8px 0 20px;font-weight:600">Cartinhas compartilhadas pela comunidade.</p><div class="list" style="max-width:760px">${feed.length?feed.map(l=>letterCard(l,'timeline')).join(''):`<div class="box empty"><p>A timeline ainda está vazia. Compartilhe a primeira cartinha!</p></div>`}</div>`;
-}
-function renderMine(m){
- const mine=letters.filter(l=>l.author_id===session.author_id).sort((a,b)=>b.created_at.localeCompare(a.created_at));
- m.innerHTML=`<div class="titlebar">Minhas cartinhas</div><div class="list" style="max-width:720px">${mine.length?mine.map(l=>letterCard(l,'mine')).join(''):`<div class="box empty"><svg viewBox="0 0 420 320"><use href="#megaphone"/></svg><p>Nenhuma cartinha ainda. Que tal espalhar um pouco de amor?</p><div class="acts" style="justify-content:center"><button class="btn red" data-go>✍ Escrever agora</button></div></div>`}</div>`;
+function renderTimeline(m){const feed=letters.filter(l=>l.publish_timeline===true).sort((a,b)=>b.created_at.localeCompare(a.created_at));m.innerHTML=`<div class="titlebar">Timeline do amor</div><p style="margin:-8px 0 20px;font-weight:600">Cartinhas compartilhadas pela comunidade.</p><div class="list" style="max-width:760px">${feed.length?feed.map(l=>letterCard(l,'timeline')).join(''):`<div class="box empty"><p>A timeline ainda está vazia. Compartilhe a primeira cartinha!</p></div>`}</div>`}
+function renderMine(m){const mine=letters.filter(l=>l.author_id===session.id).sort((a,b)=>b.created_at.localeCompare(a.created_at));m.innerHTML=`<div class="titlebar">Minhas cartinhas</div><div class="list" style="max-width:720px">${mine.length?mine.map(l=>letterCard(l,'mine')).join(''):`<div class="box empty"><svg viewBox="0 0 420 320"><use href="#megaphone"/></svg><p>Nenhuma cartinha ainda. Que tal espalhar um pouco de amor?</p><div class="acts" style="justify-content:center"><button class="btn red" data-go>✍ Escrever agora</button></div></div>`}</div>`;
  const g=m.querySelector('[data-go]');if(g)g.onclick=()=>{view='write';render()};
- m.querySelectorAll('.letter').forEach(el=>el.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=el.dataset.id,L=letters.find(x=>x.__backendId===id);
-  if(b.dataset.a==='edit'){editing=id;view='write';render();scrollTo(0,0)}
-  if(b.dataset.a==='del'){pendingDel=id;render()}
-  if(b.dataset.a==='no'){pendingDel=null;render()}
-  if(b.dataset.a==='yes'&&!busy){busy=true;b.disabled=true;b.textContent='Excluindo…';const r=await dataSdk.delete(L);busy=false;pendingDel=null;if(r.isOk){localStorage.removeItem(imgKey(L.uid));toast('Cartinha excluída.')}else{toast('Não foi possível excluir.');render()}}}))}
-
-/* ADMIN */
-function renderAdmin(m){
- const all=letters.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at)),unread=all.filter(l=>!l.read).length;
- const list=filter==='unread'?all.filter(l=>!l.read):all;
- if(!list.find(l=>l.__backendId===selId))selId=list[0]?.__backendId||null;
- const sel=list.find(l=>l.__backendId===selId);
- m.innerHTML=`<div class="titlebar">Caixa de entrada</div>
- <div class="stats"><div class="stat"><b>${all.length}</b><span>Publicadas</span></div><div class="stat"><b>${unread}</b><span>Não lidas</span></div><div class="stat"><b>${new Set(all.map(l=>l.author_id)).size}</b><span>Autores</span></div></div>
- <div class="inbox"><div><div class="filters"><button class="btn sm ${filter==='all'?'on':''}" data-f="all">Todas</button><button class="btn sm ${filter==='unread'?'on':''}" data-f="unread">Não lidas</button></div>
- <div class="items">${list.map(l=>`<button class="item ${l.__backendId===selId?'sel':''}" data-id="${l.__backendId}"><b>${l.read?'':'<span class="dot"></span>'}${esc(l.title)}</b><small>${esc(l.author_name)} → ${esc(l.to_name)} · ${fmt(l.created_at)}</small></button>`).join('')||'<div class="box empty">Nenhuma cartinha por aqui.</div>'}</div></div>
- <div>${sel?letterCard(sel,'admin'):'<div class="box empty"><svg viewBox="0 0 420 320"><use href="#megaphone"/></svg><p>Selecione uma cartinha para ler.</p></div>'}</div></div>`;
- m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
- m.querySelectorAll('.item').forEach(b=>b.onclick=()=>{selId=b.dataset.id;render()});
- const rb=m.querySelector('[data-a=read]');if(rb)rb.onclick=async()=>{if(busy)return;busy=true;rb.disabled=true;const r=await dataSdk.update({...sel,read:true});busy=false;if(!r.isOk){toast('Não foi possível marcar como lida.');rb.disabled=false}}}
+ m.querySelectorAll('.letter').forEach(el=>el.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const L=letters.find(x=>x.__backendId===el.dataset.id);if(b.dataset.a==='edit'){editing=L.id;view='write';render();scrollTo(0,0)}if(b.dataset.a==='del'){pendingDel=L.id;render()}if(b.dataset.a==='no'){pendingDel=null;render()}if(b.dataset.a==='yes'&&!busy){busy=true;b.disabled=true;b.textContent='Excluindo…';try{if(L.image_path)await db.storage.from(STORAGE_BUCKET).remove([L.image_path]);const {error}=await db.from('letters').delete().eq('id',L.id).eq('owner_id',session.id);if(error)throw error;pendingDel=null;toast('Cartinha excluída.');await refresh()}catch(ex){toast('Não foi possível excluir: '+ex.message)}finally{busy=false}}}))}
+function renderAdmin(m){const all=letters.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at)),unread=all.filter(l=>!l.read).length,list=filter==='unread'?all.filter(l=>!l.read):all;if(!list.find(l=>l.__backendId===selId))selId=list[0]?.__backendId||null;const sel=list.find(l=>l.__backendId===selId);
+ m.innerHTML=`<div class="titlebar">Caixa de entrada</div><div class="stats"><div class="stat"><b>${all.length}</b><span>Cartinhas</span></div><div class="stat"><b>${unread}</b><span>Não lidas</span></div><div class="stat"><b>${new Set(all.map(l=>l.author_id)).size}</b><span>Autores</span></div></div><div class="inbox"><div><div class="filters"><button class="btn sm ${filter==='all'?'on':''}" data-f="all">Todas</button><button class="btn sm ${filter==='unread'?'on':''}" data-f="unread">Não lidas</button></div><div class="items">${list.map(l=>`<button class="item ${l.__backendId===selId?'sel':''}" data-id="${l.__backendId}"><b>${l.read?'':'<span class="dot"></span>'}${esc(l.title)}</b><small>${esc(l.author_name)} → ${esc(l.to_name)} · ${fmt(l.created_at)}</small></button>`).join('')||'<div class="box empty">Nenhuma cartinha por aqui.</div>'}</div></div><div>${sel?letterCard(sel,'admin'):'<div class="box empty"><p>Selecione uma cartinha para ler.</p></div>'}</div></div>`;
+ m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});m.querySelectorAll('.item').forEach(b=>b.onclick=()=>{selId=b.dataset.id;render()});
+ const rb=m.querySelector('[data-a=read]');if(rb)rb.onclick=async()=>{if(busy)return;busy=true;rb.disabled=true;try{const {error}=await db.from('letters').update({read:true}).eq('id',sel.id);if(error)throw error;await refresh()}catch(ex){toast('Não foi possível marcar como lida: '+ex.message)}finally{busy=false}}
+}
 
 (async()=>{
- const r=await dataSdk.init({onDataChanged(d){letters=d.filter(x=>x.title!==undefined);if(session&&view==='write'&&document.getElementById('wf'))return;render()}});
- if(!r.isOk)toast('Não foi possível conectar ao armazenamento.');
- render()})();
+ try{
+  const {data:{session:authSession},error}=await db.auth.getSession();if(error)throw error;
+  if(authSession){session=await loadProfile(authSession.user);view=session.role==='admin'?'inbox':'write';await loadLetters()}
+  db.auth.onAuthStateChange(async(_event,newSession)=>{if(newSession&&!session){try{session=await loadProfile(newSession.user);view=session.role==='admin'?'inbox':'write';await refresh()}catch(e){console.error(e);toast('Não foi possível carregar seu perfil.')}}else if(!newSession&&session){session=null;letters=[];render()}});
+  render();
+ }catch(e){console.error(e);toast('Erro ao iniciar: '+e.message);render()}
 })();
-</script>
+})();</script>
  </body>
 </html>
